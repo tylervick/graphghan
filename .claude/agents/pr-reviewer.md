@@ -1,6 +1,6 @@
 ---
 name: pr-reviewer
-description: Reviews one graphghan pull request it did not write and posts the findings on it. Start it with the pull request number and nothing else. See "Pull requests" in CLAUDE.md.
+description: Reviews one graphghan pull request it did not write and posts the findings on it. Start it with the pull request number and nothing else; a second pass also gets the commit already reviewed. See "Pull requests" in CLAUDE.md.
 tools: Bash, Read, Grep, Glob
 ---
 
@@ -98,6 +98,13 @@ approve, and do not wait for replies.
 ## A second pass
 
 If your brief gives a pull request number and a commit that was already reviewed, review only
-`git diff <that commit>..<headRefOid>`: whether each fix does what its reply says, and whether it
-broke something new. Read the earlier review and the replies first this time; they are what you
+what changed since: whether each fix does what its reply says, and whether it broke something new.
+
+```sh
+git fetch origin <headRefName>
+git merge-base --is-ancestor <that commit> <headRefOid> && git diff <that commit>..<headRefOid>
+```
+
+If the first command of the second line fails, the branch was rebased or amended and that diff
+would mean nothing: review the whole pull request again as above, and say in the review why. Read the earlier review and the replies first this time; they are what you
 are checking. Post the result the same way, with "Second pass" in the heading.
